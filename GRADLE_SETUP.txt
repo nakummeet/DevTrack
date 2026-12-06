@@ -1,0 +1,36 @@
+DEVTRACK FINAL — merge these changes, do NOT replace your Gradle template.
+
+1. In ROOT build.gradle.kts, add to the existing plugins { } block:
+   id("com.google.devtools.ksp") version "2.3.12" apply false
+   If KSP is already declared using a version catalog, keep only one declaration.
+
+2. In app/build.gradle.kts, add inside the existing plugins { } block:
+   id("com.google.devtools.ksp")
+
+3. In app/build.gradle.kts, add inside the existing dependencies { } block:
+   implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
+   implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.10.0")
+   implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
+   implementation("androidx.navigation:navigation-compose:2.9.8")
+   implementation("androidx.room:room-runtime:2.8.4")
+   implementation("androidx.room:room-ktx:2.8.4")
+   ksp("androidx.room:room-compiler:2.8.4")
+   testImplementation("junit:junit:4.13.2")
+   Avoid duplicate entries for the same libraries; keep lifecycle versions aligned.
+
+4. Add at top level of app/build.gradle.kts (outside android/dependencies):
+   ksp {
+       arg("room.schemaLocation", "$projectDir/schemas")
+   }
+
+5. Keep existing Compose BOM, Material 3, activity-compose, namespace, SDK,
+   AndroidManifest, resources and theme. The example expects minSdk >= 24,
+   recent Compose template, Kotlin 2.x, AGP >= 8.12 and a compatible Gradle/JDK.
+   KSP 2.3.12 is a selected release, not a universal match for every toolchain.
+   If Gradle reports an incompatibility, check agp and kotlin in
+   gradle/libs.versions.toml and the wrapper version before changing anything.
+   On AGP 9 with built-in Kotlin, do not add the legacy Kotlin Android plugin.
+   If AAR metadata reports minCompileSdk, install the specified SDK and update
+   compileSdk only as required. Use Android Studio's bundled Gradle JDK.
+
+6. Sync Now, then run :app:assembleDebug and :app:testDebugUnitTest.
